@@ -15,16 +15,16 @@ Documentation: https://email-validation.org/docs/sdks/d/
 Name the repository in your `dub.json`:
 
 ```json
-"dependencies": { "email-validation": { "repository": "git+https://github.com/email-validation-dev/email-validation-d.git", "version": "~v1.0.1" } }
+"dependencies": { "email-validation": { "repository": "git+https://github.com/email-validation-dev/email-validation-d.git", "version": "~v1.0.2" } }
 ```
 
 In a `dub.sdl` the line is
-`dependency "email-validation" repository="git+https://github.com/email-validation-dev/email-validation-d.git" version="~v1.0.1"`.
+`dependency "email-validation" repository="git+https://github.com/email-validation-dev/email-validation-d.git" version="~v1.0.2"`.
 
 Without dub, the compiler takes what your program imports:
 
 ```sh
-git clone --depth 1 --branch v1.0.1 https://github.com/email-validation-dev/email-validation-d.git
+git clone --depth 1 --branch v1.0.2 https://github.com/email-validation-dev/email-validation-d.git
 ldc2 -i "-Iemail-validation-d/source" check.d
 ```
 
@@ -144,11 +144,20 @@ writeln(client.status()["status"].str); // operational, degraded or outage
 ## Bulk jobs
 
 ```d
-// create from a list (sent as JSON)
 const job = client.bulk.create([
-    "accepted@sandbox.email-validation.org", "no_mailbox@sandbox.email-validation.org",
+    "accepted@sandbox.email-validation.org", "catch_all@sandbox.email-validation.org",
 ]);
-writeln(job["id"].str);
+const id = job["id"].str;
+writeln(id);
+
+WaitOptions limits = {timeout: 1.hours, onProgress: (now) { writeln(now["status"].str); }};
+const done = client.bulk.wait(id, limits);
+if (done["status"].str == "completed")
+    // all rows, to a file, streamed: mail only the rows whose ev_action is "send"
+    client.bulk.download(id, "results.csv");
+else // failed, cancelled or expired; or still ready: it could not start, e.g. insufficient_credits
+    // (buy credits, then client.bulk.start(id))
+    throw new Exception("job " ~ id ~ ": " ~ done["status"].str ~ " (" ~ done["error_code"].toString ~ ")");
 ```
 
 Each block creates one job: copy one of them, not several (every create is a new job, and a job that starts uses
