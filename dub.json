@@ -1,0 +1,12 @@
+{
+  "name": "email-validation",
+  "description": "Official D SDK for the email-validation.org API: check email addresses one by one or as a list, and verify webhooks.",
+  "authors": ["email-validation.org"],
+  "copyright": "Copyright (c) 2026 Email Validation LLC",
+  "license": "MIT",
+  "homepage": "https://email-validation.org/docs/sdks/d/",
+  "targetType": "library",
+  "targetName": "email-validation",
+  "sourcePaths": ["source"],
+  "importPaths": ["source"]
+}
