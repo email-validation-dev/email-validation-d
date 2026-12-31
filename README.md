@@ -15,16 +15,16 @@ Documentation: https://email-validation.org/docs/sdks/d/
 Name the repository in your `dub.json`:
 
 ```json
-"dependencies": { "email-validation": { "repository": "git+https://github.com/email-validation-dev/email-validation-d.git", "version": "~v1.0.2" } }
+"dependencies": { "email-validation": { "repository": "git+https://github.com/email-validation-dev/email-validation-d.git", "version": "~v1.0.3" } }
 ```
 
 In a `dub.sdl` the line is
-`dependency "email-validation" repository="git+https://github.com/email-validation-dev/email-validation-d.git" version="~v1.0.2"`.
+`dependency "email-validation" repository="git+https://github.com/email-validation-dev/email-validation-d.git" version="~v1.0.3"`.
 
 Without dub, the compiler takes what your program imports:
 
 ```sh
-git clone --depth 1 --branch v1.0.2 https://github.com/email-validation-dev/email-validation-d.git
+git clone --depth 1 --branch v1.0.3 https://github.com/email-validation-dev/email-validation-d.git
 ldc2 -i "-Iemail-validation-d/source" check.d
 ```
 

@@ -307,18 +307,20 @@ final class Client
             status: head.status,
             code: known ? code : "unexpected_response",
             message: !known ? "Unexpected HTTP " ~ head.status.to!string ~ " from the API."
-                : message is null || quotesKey(message) ? code : message,
-            requestId: id is null || quotesKey(id) ? headerOf(head.headers, "X-Request-Id") : id,
+                : message is null || quotesRequest(message) ? code : message,
+            requestId: id is null || quotesRequest(id) ? headerOf(head.headers, "X-Request-Id") : id,
             retryAfter: retryAfterOf(headerOf(head.headers, "Retry-After"), hooks.clock()),
             contentRange: headerOf(head.headers, "Content-Range")
         };
         return exceptionOf(failure);
     }
 
-    /// Whether a text holds 12 characters of the key in a row, or a shorter key as a whole: a proxy in front of the API
-    /// can repeat the request, and with it the key.
-    private bool quotesKey(const(char)[] text)
+    /// Whether a text holds 12 characters of the key in a row, a shorter key as a whole, or an address (an @, or the
+    /// %40 a URL has for it): a proxy in front of the API can repeat the request, and an error's text ends in logs.
+    private bool quotesRequest(const(char)[] text)
     {
+        if (text.canFind('@') || text.canFind("%40"))
+            return true;
         const run = min(12, key.length);
         foreach (start; 0 .. key.length - run + 1)
         {
@@ -328,13 +330,13 @@ final class Client
         return false;
     }
 
-    /// Without the headers that quote the key: a request id and more of them go into exceptions.
+    /// Without the headers that quote the key or an address: a request id and more of them go into exceptions.
     private Header[] withoutKey(const Header[] headers)
     {
         Header[] kept;
         foreach (header; headers)
         {
-            if (isUtf8(header.value) && !quotesKey(header.value))
+            if (isUtf8(header.value) && !quotesRequest(header.value))
                 kept ~= header;
         }
         return kept;

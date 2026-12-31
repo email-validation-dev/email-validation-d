@@ -4,7 +4,7 @@ module email_validation.vocabulary;
 import std.algorithm.searching : canFind;
 
 /// The version of this SDK, sent in the User-Agent header.
-enum sdkVersion = "1.0.2";
+enum sdkVersion = "1.0.3";
 ///
 enum defaultBaseUrl = "https://api.email-validation.org";
 /// EU data residency: the same API, validated and stored in the EU.
